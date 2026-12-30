@@ -1,0 +1,9 @@
+.page { min-height: 100dvh; align-content: center; justify-content: center; padding: 24px 14px }
+.card {
+  width: min(430px, 100%); padding: 0; overflow: hidden;
+  form { padding: 26px; gap: 18px }
+  > span { margin: 24px 26px 0 }
+  p { text-align: center; font-size: 15px }
+  a { text-decoration: underline; text-underline-offset: 3px }
+  h1 { font-size: 27px }
+}

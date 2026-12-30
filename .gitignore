@@ -1,0 +1,16 @@
+.DS_Store
+.env
+*.md
+!README.md
+
+.venv/
+__pycache__/
+backend/media/
+node_modules/
+dist/
+
+# Personal Docker Compose overrides
+compose.override.yaml
+compose.override.yml
+compose.local.yaml
+compose.local.yml

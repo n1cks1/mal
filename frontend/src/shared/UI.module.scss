@@ -1,0 +1,46 @@
+.brand {
+  display: inline-flex; align-items: center; gap: 9px; color: #17241f;
+  font-size: 24px; font-weight: 800; letter-spacing: -.05em;
+  svg { box-sizing: content-box; background: var(--frost); color: #194b44; padding: 8px; border-radius: 13px }
+}
+.avatar, .poster {
+  display: grid; place-items: center; background: var(--mint); color: var(--green);
+  overflow: hidden; flex-shrink: 0;
+  img { width: 100%; height: 100%; object-fit: cover; min-height: 0 }
+}
+.avatar { height: 40px; width: 40px; border-radius: 50%; font-size: 18px }
+.poster { width: 54px; aspect-ratio: 2/3; border-radius: 10px; background: #eef2f1; color: var(--muted) }
+.sheet {
+  display: grid; gap: 18px; padding: 22px 22px calc(24px + env(safe-area-inset-bottom));
+  button[aria-label="Закрыть"] { background: #f4f6f7; color: var(--muted); padding: 10px }
+}
+
+.toast {
+  position: fixed;
+  z-index: 5;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(310px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.3;
+  touch-action: none;
+  user-select: none;
+  background: var(--frost);
+  color: #194b44;
+  border-radius: 14px;
+  box-shadow: 0 5px 25px #0e392a22;
+  > svg { flex-shrink: 0 }
+  > span { flex: 1 }
+  &[role="alert"] {
+    background: #fff0ef;
+    border: 1px solid #efb4b1;
+    color: #b83332;
+  }
+}
