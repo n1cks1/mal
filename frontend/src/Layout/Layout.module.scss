@@ -8,12 +8,16 @@
     display: flex; align-items: center; gap: 9px; background: transparent;
     color: var(--muted); padding: 11px 16px; font-size: 15px; border-radius: 14px;
   }
-  .lists .trigger[data-active=true] { color: var(--green); background: var(--mint) }
+  .lists .trigger[data-active=true], .user .trigger[data-active=true], .profileMenu .trigger[data-active=true] { color: var(--green); background: var(--mint) }
   @media (min-width: 741px) {
-    .lists .trigger[aria-expanded=true] { color: var(--green); background: var(--mint) }
+    .lists .trigger[aria-expanded=true], .user .trigger[aria-expanded=true] { color: var(--green); background: var(--mint) }
   }
 }
-.lists, .user { position: relative }
+.lists, .user, .profileMenu { position: relative }
+.srOnly {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 .user {
   justify-self: end; max-width: 100%; min-width: 0;
   .trigger { max-width: 100%; padding: 5px 10px; color: inherit }
@@ -114,16 +118,22 @@
     }
     nav > a svg, .trigger svg { width: 23px; height: 23px }
   }
-  .lists { flex: 1 }
+  .lists, .profileMenu { flex: 1; min-width: 0 }
   .trigger { width: 100% }
   .trigger svg + svg { display: none }
-  .lists .trigger {
+  .lists .trigger, .profileMenu .trigger {
     transition: none;
     &:active:not(:disabled) { filter: none }
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
+  .profileMenu .trigger[aria-expanded=true] { color: var(--green); background: var(--mint) }
+  .profileLabel {
+    display: flex; align-items: center; gap: 3px;
+  }
+  .header .profileMenu .menuIndicator { width: 12px; height: 12px }
+  .profileMenu .menu { left: auto; right: 10px; max-width: calc(100vw - 20px); button { color: #b83332 } }
   .menu .favorite { width: 40px; min-height: 44px }
 
   .menu { top: auto; bottom: calc(100% + 10px); left: 10px }
