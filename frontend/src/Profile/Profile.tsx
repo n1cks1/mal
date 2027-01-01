@@ -8,6 +8,7 @@ import { Avatar, Notice, Sheet, Toast, useToast } from '../shared/UI'
 import { AnimeStats } from './AnimeStats'
 import { LogoutDialog } from './LogoutDialog'
 import { AvatarDialog } from './AvatarDialog'
+import { ThemePreviews } from '../theme/ThemePreviews'
 import css from './Profile.module.scss'
 
 type Action = {path: string; method: string; body?: unknown}
@@ -156,6 +157,10 @@ export function ProfilePage({settings = false}: {settings?: boolean}) {
         <label>Новый пароль<input name="new_password" type="password" autoComplete="new-password" minLength={6} maxLength={32} required /></label>
         <button disabled={save.isPending}>Изменить пароль</button>
       </form>
+    </section>}
+    {settings && <section aria-labelledby="personalization-title">
+      <h2 id="personalization-title">Персонализация</h2>
+      <ThemePreviews />
     </section>}
     {settings && <div className="row">
       <button onClick={() => setConfirmLogout(true)}><LogOut size={18} />Выйти</button>
