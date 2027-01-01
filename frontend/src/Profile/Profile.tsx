@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Camera, LogOut, Pencil, Trash2 } from 'lucide-react'
+import { Camera, ChevronRight, LogOut, Palette, Pencil, Trash2 } from 'lucide-react'
 import { api, client, logout, useProfile } from '../shared/api'
 import { trimDisplayName, validateDisplayName } from '../shared/displayName'
 import { Avatar, Notice, Sheet, Toast, useToast } from '../shared/UI'
 import { AnimeStats } from './AnimeStats'
 import { LogoutDialog } from './LogoutDialog'
 import { AvatarDialog } from './AvatarDialog'
-import { ThemePreviews } from '../theme/ThemePreviews'
 import css from './Profile.module.scss'
 
 type Action = {path: string; method: string; body?: unknown}
@@ -143,7 +142,6 @@ export function ProfilePage({settings = false}: {settings?: boolean}) {
         setUploading(false)
         toast('Фото обновлено')
       }} />}
-      {!preview && <Link to="/settings">Настройки аккаунта</Link>}
     </section>}
     {settings && <section>
       <form ref={passwordForm} onSubmit={event => {
@@ -158,9 +156,12 @@ export function ProfilePage({settings = false}: {settings?: boolean}) {
         <button disabled={save.isPending}>Изменить пароль</button>
       </form>
     </section>}
-    {settings && <section aria-labelledby="personalization-title">
-      <h2 id="personalization-title">Персонализация</h2>
-      <ThemePreviews />
+    {settings && <section>
+      <Link to="/settings/personalization" className={css.settingsLink}>
+        <Palette size={22} />
+        <span><strong>Персонализация</strong><small>Оформление приложения</small></span>
+        <ChevronRight size={20} />
+      </Link>
     </section>}
     {settings && <div className="row">
       <button onClick={() => setConfirmLogout(true)}><LogOut size={18} />Выйти</button>

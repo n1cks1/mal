@@ -172,3 +172,23 @@
   color: inherit;
   border: 1px solid var(--line);
 }
+
+.settingsLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: inherit;
+  > svg { color: var(--green) }
+  > span { flex: 1; min-width: 0 }
+  strong { display: block }
+  > svg:last-child { color: var(--muted) }
+  @media (hover: hover) { &:hover { color: var(--green) } }
+}
+.settingsBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  justify-self: start;
+}

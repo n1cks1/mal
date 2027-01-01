@@ -5,6 +5,7 @@ import { CollectionPage } from '../Watchlist/CollectionPage'
 import { Watchlist } from '../Watchlist/Watchlist'
 import { Catalog, AnimePage } from '../Catalog/Catalog'
 import { ProfilePage } from '../Profile/Profile'
+import { PersonalizationPage } from '../Profile/Personalization'
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <Auth /> },
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
       { path: 'catalog/:slug', element: <AnimePage /> },
       { path: 'collections/:id', element: <CollectionPage /> },
       { path: 'settings', element: <ProfilePage settings /> },
+      { path: 'settings/personalization', element: <PersonalizationPage /> },
       { path: 'profile', element: <ProfilePage /> },
     ],
   },
