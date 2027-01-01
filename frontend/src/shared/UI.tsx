@@ -14,9 +14,9 @@ export function Avatar({profile}: {profile?: Profile}) {
 }
 
 export function Poster({url}: {url: string | null}) {
-  const [failed, setFailed] = useState(false)
-  return <span className={css.poster}>{url && !failed
-    ? <img src={url} loading="lazy" alt="" onError={() => setFailed(true)} />
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  return <span className={css.poster}>{url && url !== failedUrl
+    ? <img src={url} loading="lazy" alt="" onError={() => setFailedUrl(url)} />
     : <ImageOff />}</span>
 }
 

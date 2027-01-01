@@ -41,14 +41,19 @@ def parse_summary(raw: dict) -> AnimeSearchResult:
     )
 
 
-def search_anime(query: str) -> list[AnimeSearchResult]:
-    results = shikimori.search_anime(query)
-    try:
-        if not isinstance(results, list):
-            raise ValueError("Expected list")
-        return [parse_summary(item) for item in results]
-    except (ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise HTTPException(502, "Некорректный ответ Shikimori") from exc
+def search_anime(query: str, *, anime_list: bool = False) -> list[AnimeSearchResult]:
+    results = shikimori.search_anime(query, anime_list=anime_list)
+    if not isinstance(results, list):
+        raise HTTPException(502, "Некорректный ответ Shikimori")
+    summaries = []
+    for item in results:
+        try:
+            summaries.append(parse_summary(item))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    if results and not summaries:
+        raise HTTPException(502, "Некорректный ответ Shikimori")
+    return summaries
 
 
 def _season(aired_on: str | None) -> str | None:
@@ -159,7 +164,10 @@ def get_or_create_anime(session: Session, details: AnimeDetails) -> AnimeBase:
     statement = (
         insert(AnimeBase)
         .values(source=SOURCE, external_id=details.external_id, **values)
-        .on_conflict_do_update(constraint="uq_anime_source_external_id", set_=values)
+        .on_conflict_do_update(
+            constraint="uq_anime_source_external_id",
+            set_={**values, "poster_url": func.coalesce(details.poster_url, AnimeBase.poster_url)},
+        )
         .returning(AnimeBase)
     )
     return session.scalars(statement, execution_options={"populate_existing": True}).one()

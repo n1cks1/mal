@@ -107,7 +107,7 @@ export function Watchlist() {
       const rows = selectedGroup ? items.filter(item => item.category_id === selectedGroup.id) : items
       const folded = !opened[key]
       return <section className={css.list} id={key} key={key}>
-        <div className="row">
+        <div className={`row ${css.statusHeader}`}>
           <h2><button className={css.statusToggle} aria-expanded={!folded} onClick={() => {
             if (folded) setPriority(key)
             setOpened(current => ({...current, [key]: folded}))

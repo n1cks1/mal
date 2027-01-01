@@ -27,13 +27,16 @@ export function Catalog() {
   )
 }
 
-export function CatalogSearch({ inline = false }: { inline?: boolean }) {
+export function CatalogSearch({ inline = false, animeList = false }: { inline?: boolean; animeList?: boolean }) {
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') || '')
   const [input, setInput] = useState(query)
   const [open, setOpen] = useState(!inline || Boolean(query))
   const legacy = params.get('link')
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const returnParams = new URLSearchParams(params)
+  returnParams.set('q', query)
+  const returnTo = pathname + '?' + returnParams.toString() + hash
   useEffect(() => {
     if (input.trim() === query) return
     const timer = setTimeout(() => setQuery(input.trim()), input.trim() ? 250 : 0)
@@ -51,10 +54,10 @@ export function CatalogSearch({ inline = false }: { inline?: boolean }) {
     )
   }, [inline, query, params, setParams])
   const results = useQuery({
-    queryKey: ['search', query],
+    queryKey: ['search', query, animeList],
     queryFn: ({ signal }) =>
       api<(Anime & { year: number | null })[]>(
-        '/catalog/search?q=' + encodeURIComponent(query),
+        '/catalog/search?q=' + encodeURIComponent(query) + (animeList ? '&anime_list=true' : ''),
         'GET',
         undefined,
         signal
@@ -108,7 +111,7 @@ export function CatalogSearch({ inline = false }: { inline?: boolean }) {
               className={css.result}
               key={item.external_id}
               to={'/catalog/' + item.anime_url}
-              state={{ query, legacy, from: pathname }}
+              state={{ returnTo, legacy, from: pathname }}
             >
               <Poster url={item.poster_url} />
               <div>
@@ -279,9 +282,9 @@ export function AnimePage() {
     }
   })
   const from = state?.from ?? '/catalog'
-  const back = state?.query
+  const back = state?.returnTo ?? (state?.query
     ? from + '?q=' + encodeURIComponent(state.query) + (state.legacy ? '&link=' + state.legacy : '')
-    : from
+    : from)
   return (
     <>
       <Link className={css.back} to={back}>
