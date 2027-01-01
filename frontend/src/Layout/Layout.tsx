@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, ChevronDown, ChevronUp, Clapperboard, ListVideo, LogOut, Search, Settings, Star, UserRound } from 'lucide-react'
+import { BookOpen, ChevronDown, Clapperboard, ListVideo, LogOut, Search, Settings, Star, UserRound } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar, Brand, Notice, ToastProvider } from '../shared/UI'
@@ -234,7 +234,7 @@ export function Layout() {
         <NavLink to="/catalog"><Search size={20} />Каталог</NavLink>
         {!desktop && <Dropdown id="profileMenu" destination={'/' + accountSection} active={accountActive}
           hint={'Нажмите, чтобы открыть ' + accountLabel.toLowerCase() + '. Удерживайте или нажмите стрелку вверх/вниз, чтобы открыть меню.'}
-          label={<><AccountIcon size={20} /><span className={css.profileLabel}>{accountLabel}<ChevronUp className={css.menuIndicator} aria-hidden="true" /></span></>}>
+          label={<><AccountIcon size={20} />{accountLabel}</>}>
           {accountMenu}
         </Dropdown>}
       </nav>

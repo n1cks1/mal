@@ -129,10 +129,6 @@
     -webkit-touch-callout: none;
   }
   .profileMenu .trigger[aria-expanded=true] { color: var(--green); background: var(--mint) }
-  .profileLabel {
-    display: flex; align-items: center; gap: 3px;
-  }
-  .header .profileMenu .menuIndicator { width: 12px; height: 12px }
   .profileMenu .menu { left: auto; right: 10px; max-width: calc(100vw - 20px); button { color: #b83332 } }
   .menu .favorite { width: 40px; min-height: 44px }
 
