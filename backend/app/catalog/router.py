@@ -10,12 +10,15 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 
 
 @router.get("/search")
-def search_anime(q: Annotated[str, Query(min_length=1, max_length=100)]) -> list[AnimeSearchResult]:
+def search_anime(
+    q: Annotated[str, Query(min_length=1, max_length=100)],
+    anime_list: bool = False,
+) -> list[AnimeSearchResult]:
     query = q.strip()
     if not query:
         raise HTTPException(status_code=422, detail="Введите название тайтла")
 
-    return service.search_anime(query)
+    return service.search_anime(query, anime_list=anime_list)
 
 
 @router.get("/anime/{anime_url}")

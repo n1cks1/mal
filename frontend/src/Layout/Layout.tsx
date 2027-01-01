@@ -113,6 +113,7 @@ export function Layout() {
     },
   })
   const inLists = pathname === '/' || pathname.startsWith('/collections/')
+  const inAnimeList = inLists && (pathname !== '/' || hasList)
   useEffect(() => {
     if (!opensStatus) window.scrollTo(0, 0)
   }, [pathname, opensStatus])
@@ -159,8 +160,8 @@ export function Layout() {
     </div></header>
     {confirmLogout && <LogoutDialog close={() => setConfirmLogout(false)} />}
     <main>
-      {pathname !== '/catalog' && !/^\/profile\/?$/i.test(pathname) && <div className={pathname.startsWith('/collections/') ? undefined : css.desktopSearch}>
-        <CatalogSearch key={pathname} inline />
+      {pathname !== '/catalog' && !/^\/profile\/?$/i.test(pathname) && <div className={inAnimeList ? undefined : css.desktopSearch}>
+        <CatalogSearch key={pathname} inline animeList={inAnimeList} />
       </div>}
       {pathname === '/' && !hasList
         ? <div className={css.empty}>
