@@ -5,7 +5,8 @@ RUN npm ci
 COPY index.html tsconfig.json vite.config.ts worker.js ./
 COPY public/ public/
 COPY src/ src/
-RUN npm run build
+ARG MAL_RELEASE_VERSION=""
+RUN MAL_RELEASE_VERSION="$MAL_RELEASE_VERSION" npm run build
 
 FROM caddy:2-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
