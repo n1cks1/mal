@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { BadgeCheck, RefreshCw, X } from 'lucide-react'
 import { usePwaUpdate } from './usePwaUpdate'
 import css from './PwaUpdateToast.module.scss'
@@ -13,8 +13,7 @@ export function PwaUpdateToast() {
     available, version, isUpdating, error, applyUpdate,
     updatedVersion, dismissUpdated, dismissAvailable,
   } = usePwaUpdate()
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
+  const toast = useRef<HTMLDivElement>(null)
   const updated = releaseLabel(updatedVersion)
   const upcoming = releaseLabel(version)
   const success = Boolean(updated && !error && !isUpdating)
@@ -26,17 +25,23 @@ export function PwaUpdateToast() {
 
   // Never dismiss the actionable prompt on a timer or take focus away from an editor.
   useEffect(() => {
-    if (!success || hovered || focused) return
-    const timer = window.setTimeout(dismissUpdated, 10_000)
+    if (!success) return
+    let timer: number
+    function hideWhenIdle() {
+      const element = toast.current
+      if (element?.contains(document.activeElement)
+        || (window.matchMedia('(hover: hover)').matches && element?.matches(':hover'))) {
+        timer = window.setTimeout(hideWhenIdle, 1_000)
+      } else {
+        dismissUpdated()
+      }
+    }
+    timer = window.setTimeout(hideWhenIdle, 10_000)
     return () => window.clearTimeout(timer)
-  }, [success, updated, hovered, focused, dismissUpdated])
+  }, [success, updated, dismissUpdated])
 
   return <div className={css.anchor}>
-    <div className={message ? css.toast : css.idle}
-      onPointerEnter={event => setHovered(event.pointerType === 'mouse')}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={event => setFocused(event.currentTarget.contains(event.relatedTarget))}>
+    <div ref={toast} className={message ? css.toast : css.idle}>
       {message && (success
         ? <BadgeCheck className={css.icon} size={20} aria-hidden="true" />
         : <RefreshCw className={css.icon} size={18} aria-hidden="true" />)}
