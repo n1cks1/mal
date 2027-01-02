@@ -1,0 +1,41 @@
+.anchor {
+  position: fixed;
+  inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 2; // Navigation menus (3) and native dialogs stay usable above this.
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(100%, 32rem);
+  padding: 6px 6px 6px 14px;
+  pointer-events: auto;
+  border: 1px solid var(--frost);
+  border-radius: 18px;
+  color: var(--green);
+  background: var(--mint);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--green) 18%, transparent);
+}
+
+.message { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35 }
+.icon { flex: none }
+.action { flex: none; background: var(--frost); color: inherit; padding-inline: 12px }
+.close { flex: none; width: 44px; padding: 0; color: inherit; background: transparent }
+
+// Keep the live region mounted, ready to announce the next message.
+.idle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+@media (max-width: 740px) {
+  // Mobile navigation height plus breathing room; safe-area padding belongs below the bar.
+  .anchor { bottom: calc(4.875rem + env(safe-area-inset-bottom, 0px)) }
+}
+
+@media (max-width: 380px) {
+  .toast { gap: 4px; padding-inline-start: 10px }
+  .icon { display: none }
+}
