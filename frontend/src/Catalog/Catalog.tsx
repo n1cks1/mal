@@ -33,6 +33,7 @@ export function CatalogSearch({ inline = false, animeList = false }: { inline?: 
   const [input, setInput] = useState(query)
   const [open, setOpen] = useState(!inline || Boolean(query))
   const searchRoot = useRef<HTMLDivElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (!inline || !open) return
     // A list can restore its results from the URL without focusing the input.
@@ -40,7 +41,10 @@ export function CatalogSearch({ inline = false, animeList = false }: { inline?: 
       if (event.target instanceof Node && !searchRoot.current?.contains(event.target)) setOpen(false)
     }
     function dismissOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key !== 'Escape') return
+      // Keep native search-field clearing from erasing the inline query.
+      if (event.target === searchInput.current) event.preventDefault()
+      setOpen(false)
     }
     document.addEventListener('pointerdown', dismissOutside, true)
     document.addEventListener('keydown', dismissOnEscape)
@@ -100,12 +104,14 @@ export function CatalogSearch({ inline = false, animeList = false }: { inline?: 
         <label className='search'>
           <Search size={20} />
           <input
+            ref={searchInput}
             type='search'
             maxLength={100}
             value={input}
             placeholder={inline ? 'Поиск по каталогу' : 'Название аниме'}
             aria-label={inline ? 'Поиск по каталогу' : 'Название аниме'}
             onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
             onChange={event => {
               setInput(event.target.value)
               setOpen(true)
