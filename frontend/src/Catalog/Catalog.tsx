@@ -32,6 +32,23 @@ export function CatalogSearch({ inline = false, animeList = false }: { inline?: 
   const [query, setQuery] = useState(params.get('q') || '')
   const [input, setInput] = useState(query)
   const [open, setOpen] = useState(!inline || Boolean(query))
+  const searchRoot = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!inline || !open) return
+    // A list can restore its results from the URL without focusing the input.
+    function dismissOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !searchRoot.current?.contains(event.target)) setOpen(false)
+    }
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismissOutside, true)
+    document.addEventListener('keydown', dismissOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside, true)
+      document.removeEventListener('keydown', dismissOnEscape)
+    }
+  }, [inline, open])
   const legacy = params.get('link')
   const { pathname, hash } = useLocation()
   const returnParams = new URLSearchParams(params)
@@ -66,10 +83,8 @@ export function CatalogSearch({ inline = false, animeList = false }: { inline?: 
   })
   return (
     <div
+      ref={searchRoot}
       className={inline ? css.inline : undefined}
-      onKeyDown={event => {
-        if (inline && event.key === 'Escape') setOpen(false)
-      }}
       onBlur={event => {
         if (inline && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}
