@@ -31,7 +31,10 @@ def _get(path: str, *, background: bool = False, **params):
         raise HTTPException(502, "Ошибка при обращении к Shikimori") from exc
 
 
-def search_anime(query: str):
+def search_anime(query: str, *, anime_list: bool = False):
+    if anime_list:
+        # Filter before the upstream result limit, so promos do not occupy useful slots.
+        return _get("", search=query, limit=20, kind="tv,movie,ova,ona,special,tv_special")
     return _get("", search=query, limit=20)
 
 
