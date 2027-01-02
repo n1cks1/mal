@@ -6,6 +6,7 @@ import { Notice, Sheet } from '../shared/UI'
 import { useDesktop } from '../Layout/useDesktop'
 import { EntryRow, MobileEntryEditor } from './EntryRow'
 import { GlobalCategories } from './GlobalCategories'
+import { ListHero, StatusSection } from './ListStructure'
 import { Categories } from './Categories'
 import css from './Watchlist.module.scss'
 
@@ -83,66 +84,59 @@ export function Watchlist() {
           open={() => desktop
             ? setExpandedId(current => current === entry.id ? undefined : entry.id)
             : setEditing(entry)} />
-  const episodeCount = entries.data?.reduce((sum, item) => sum + item.episodes_watched, 0)
+  const data = entries.data
+  const stats = data && [
+    {label: 'Смотрю', value: data.filter(entry => entry.status === 'watching').length},
+    {label: 'Просмотрено', value: data.filter(entry => entry.status === 'completed').length},
+    {label: 'Серий', value: data.reduce((sum, item) => sum + item.episodes_watched, 0)},
+  ]
   return <>
     <div className={css.columns}>
-      <section className={css.hero}>
-        <h1>Аниме</h1>
-        {entries.data && <div className={css.stats}>
-          <div><strong>{entries.data.filter(entry => entry.status === 'watching').length}</strong>Смотрю</div>
-          <div><strong>{entries.data.filter(entry => entry.status === 'completed').length}</strong>Просмотрено</div>
-          <div><strong>{episodeCount}</strong>Серий</div>
-        </div>}
-      </section>
+      <ListHero title="Аниме" stats={stats} />
       <GlobalCategories groups={global} entries={entries.data ?? []} manage={() => setManager(null)} />
       <div className={css.sections}>
         <Notice error={categories.error} retry={() => categories.refetch()} />
         <Notice error={entries.error} retry={() => entries.refetch()} />
         {entries.isPending && <p>Загружаем список…</p>}
-    {entries.data && tabs.map(key => {
-      const Icon = icons[key]
-      const groups = categories.data?.filter(item => item.status === key) ?? []
-      const selectedGroup = groups.find(item => item.id === local[key])
-      const items = entries.data!.filter(item => item.status === key)
-      const rows = selectedGroup ? items.filter(item => item.category_id === selectedGroup.id) : items
-      const folded = !opened[key]
-      return <section className={css.list} id={key} key={key}>
-        <div className={`row ${css.statusHeader}`}>
-          <h2><button className={css.statusToggle} aria-expanded={!folded} onClick={() => {
-            if (folded) setPriority(key)
-            setOpened(current => ({...current, [key]: folded}))
-            if (!folded && items.some(item => item.id === expandedId)) setExpandedId(undefined)
-          }}>
-            <Icon size={20} />{statuses[key]} <small>{items.length}</small>
-            <ChevronRight className={css.statusArrow} size={18} />
-          </button></h2>
-          {!folded && <button aria-label={'Категории: ' + statuses[key]} disabled={!categories.data}
-            onClick={() => setManager(key)}><FolderPlus size={19} />Категории</button>}
-        </div>
-        {!folded && <>
-          {groups.length > 0 && <div className={css.groups}>
-            <button aria-pressed={!selectedGroup} onClick={() => setLocal({...local, [key]: undefined})}>Все</button>
-            {groups.map(group => <button key={group.id} aria-pressed={selectedGroup?.id === group.id}
-              onClick={() => setLocal({...local, [key]: group.id})}>{group.name}</button>)}
-          </div>}
-          {rows.length === 0 && (selectedGroup || !groups.length) && <p>Здесь пока пусто</p>}
-          {!selectedGroup ? <>
-            {groups.map(group => {
-              const members = rows.filter(entry => entry.category_id === group.id)
-              return <details className={css.categoryGroup} key={group.id} onToggle={event => {
-                if (!event.currentTarget.open && members.some(entry => entry.id === expandedId)) {
-                  setExpandedId(undefined)
-                }
-              }}>
-                <summary><ChevronRight size={17} /><span>{group.name}</span><small>{members.length}</small></summary>
-                {members.length ? members.map(renderRow) : <p>Здесь пока пусто</p>}
-              </details>
-            })}
-            {rows.filter(entry => !groups.some(group => group.id === entry.category_id)).map(renderRow)}
-          </> : rows.map(renderRow)}
-        </>}
-      </section>
-    })}
+        {data && tabs.map(key => {
+          const Icon = icons[key]
+          const groups = categories.data?.filter(item => item.status === key) ?? []
+          const selectedGroup = groups.find(item => item.id === local[key])
+          const items = data.filter(item => item.status === key)
+          const rows = selectedGroup ? items.filter(item => item.category_id === selectedGroup.id) : items
+          const folded = !opened[key]
+          return <StatusSection key={key} id={key} label={statuses[key]} icon={<Icon size={20} />}
+            count={items.length} expanded={!folded} onToggle={() => {
+              if (folded) setPriority(key)
+              setOpened(current => ({...current, [key]: folded}))
+              if (!folded && items.some(item => item.id === expandedId)) setExpandedId(undefined)
+            }}
+            action={<button aria-label={'Категории: ' + statuses[key]} disabled={!categories.data}
+              onClick={() => setManager(key)}><FolderPlus size={19} />Категории</button>}>
+            {() => <>
+              {groups.length > 0 && <div className={css.groups}>
+                <button aria-pressed={!selectedGroup} onClick={() => setLocal({...local, [key]: undefined})}>Все</button>
+                {groups.map(group => <button key={group.id} aria-pressed={selectedGroup?.id === group.id}
+                  onClick={() => setLocal({...local, [key]: group.id})}>{group.name}</button>)}
+              </div>}
+              {rows.length === 0 && (selectedGroup || !groups.length) && <p>Здесь пока пусто</p>}
+              {!selectedGroup ? <>
+                {groups.map(group => {
+                  const members = rows.filter(entry => entry.category_id === group.id)
+                  return <details className={css.categoryGroup} key={group.id} onToggle={event => {
+                    if (!event.currentTarget.open && members.some(entry => entry.id === expandedId)) {
+                      setExpandedId(undefined)
+                    }
+                  }}>
+                    <summary><ChevronRight size={17} /><span>{group.name}</span><small>{members.length}</small></summary>
+                    {members.length ? members.map(renderRow) : <p>Здесь пока пусто</p>}
+                  </details>
+                })}
+                {rows.filter(entry => !groups.some(group => group.id === entry.category_id)).map(renderRow)}
+              </> : rows.map(renderRow)}
+            </>}
+          </StatusSection>
+        })}
       </div>
     </div>
     {!desktop && editing && <MobileEntryEditor key={editing.id} entry={entries.data?.find(item => item.id === editing.id) ?? editing} close={() => setEditing(undefined)} />}
