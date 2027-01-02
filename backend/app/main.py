@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from threading import Event, Thread
 
 from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.auth.router import router as auth_router
@@ -25,6 +26,12 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="mal", lifespan=lifespan)
+
+
+@app.get("/healthz", response_class=PlainTextResponse, include_in_schema=False)
+async def healthz():
+    return PlainTextResponse("ok", headers={"Cache-Control": "no-store"})
+
 
 app.include_router(auth_router)
 app.include_router(watchlist_router)
