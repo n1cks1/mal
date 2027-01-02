@@ -79,7 +79,7 @@ test('old assets survive while another tab is open; later GC never deletes a fut
 
 test('API and media are never intercepted, including navigations and writes', () => {
   const f = workerFixture()
-  for (const path of ['/api', '/api/list?id=2', '/media/avatar.png']) {
+  for (const path of ['/api', '/api/list?id=2', '/media/avatar.png', '/version.json']) {
     assert.equal(f.route(path).reply, undefined)
     assert.equal(f.route(path, 'navigate').reply, undefined)
   }

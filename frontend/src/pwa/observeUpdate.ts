@@ -6,7 +6,7 @@ export interface UpdateState {
   updatedVersion?: string
 }
 
-type Notify = (state: Partial<UpdateState>) => void
+export type Notify = (state: Partial<UpdateState>) => void
 const historyKey = 'mal:pwa:seen-releases:v1'
 
 // The version comes from the running JS, not the waiting worker: download ≠ update.
@@ -26,6 +26,7 @@ export function recordRelease(storage: Storage, release: string): string | undef
 
 export function observeUpdate(
   sw: ServiceWorkerContainer, page: Window, doc: Document, notify: Notify,
+  onUnavailable?: () => void,
 ) {
   let alive = true
   let registration: ServiceWorkerRegistration | undefined
@@ -113,7 +114,13 @@ export function observeUpdate(
       }
       inspect()
       await registration.update()
-    } catch { /* Offline, private mode or first registration failure: retry on resume. */ }
+    } catch (error) {
+      // A context that blocks registration entirely can still check HTTP metadata.
+      // Never use that fallback when an existing worker controls the app's HTML.
+      if (alive && !registration && !sw.controller && error instanceof DOMException &&
+          ['SecurityError', 'NotSupportedError', 'InvalidStateError'].includes(error.name)) onUnavailable?.()
+      // Transient network problems: retry on resume.
+    }
     finally { inFlight = false }
   }
   const visible = () => { if (doc.visibilityState === 'visible') void check() }
@@ -121,6 +128,7 @@ export function observeUpdate(
   sw.addEventListener('controllerchange', onController)
   doc.addEventListener('visibilitychange', visible)
   page.addEventListener('focus', visible)
+  page.addEventListener('pageshow', visible)
   page.addEventListener('online', online)
   void check()
   return {
@@ -148,6 +156,7 @@ export function observeUpdate(
       sw.removeEventListener('controllerchange', onController)
       doc.removeEventListener('visibilitychange', visible)
       page.removeEventListener('focus', visible)
+      page.removeEventListener('pageshow', visible)
       page.removeEventListener('online', online)
     },
   }

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:pwa": "node --test tests/pwa-*.test.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",

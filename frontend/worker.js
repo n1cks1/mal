@@ -36,7 +36,7 @@ self.addEventListener('fetch', event => {
   const { request } = event
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
-    /^\/(?:api|media)(?:\/|$)/.test(url.pathname)) return
+    url.pathname === '/version.json' || /^\/(?:api|media)(?:\/|$)/.test(url.pathname)) return
 
   if (request.mode === 'navigate') {
     event.waitUntil(collectOldCaches(event).catch(() => {}))

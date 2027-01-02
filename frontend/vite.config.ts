@@ -40,8 +40,16 @@ export default defineConfig({
             .update(release).update(JSON.stringify(assets))
           for (const file of publicPaths) hash.update(readFileSync('public/' + file))
           const version = hash.digest('hex').slice(0, 16)
+          // Identify the exact generated page/bundle, including untagged builds.
+          const page = String(index.source).replace('</head>', '<meta name="mal-build" content="' + version + '"></head>')
+          index.source = page
           const shell = '/assets/shell-' + version + '.html'
-          this.emitFile({ type: 'asset', fileName: shell.slice(1), source: index.source })
+          this.emitFile({ type: 'asset', fileName: shell.slice(1), source: page })
+          this.emitFile({
+            type: 'asset',
+            fileName: 'version.json',
+            source: JSON.stringify({ build: version, release }),
+          })
           this.emitFile({
             type: 'asset', fileName: 'sw.js',
             source: worker.replace('__VERSION__', version)
